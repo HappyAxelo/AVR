@@ -23,15 +23,7 @@ export default function TermsPage() {
 
       <section className="bg-white py-16 lg:py-24">
         <div className="mx-auto max-w-3xl px-5 lg:px-10">
-          <div className="rounded-xl border border-lime/50 bg-lime/10 p-5">
-            <p className="text-sm leading-relaxed text-navy">
-              <strong>Draft pending legal review.</strong> Items marked{' '}
-              <code className="font-mono text-xs">[CONFIRM]</code> must be completed, and the
-              document reviewed by a qualified adviser, before launch.
-            </p>
-          </div>
-
-          <div className="mt-12 space-y-11">
+          <div className="space-y-11">
             <section>
               <h2 className="text-xl font-semibold text-navy">These terms</h2>
               <p className="mt-3 leading-relaxed text-slate-ink">
@@ -60,7 +52,8 @@ export default function TermsPage() {
                 </p>
               </div>
 
-              <div className="mt-6 overflow-x-auto rounded-xl border border-navy/12">
+              {intellectualProperty.length > 0 && (
+                <div className="mt-6 overflow-x-auto rounded-xl border border-navy/12">
                 <table className="w-full min-w-[34rem] text-left text-sm">
                   <thead className="border-b border-navy/10 bg-mist">
                     <tr>
@@ -83,13 +76,9 @@ export default function TermsPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
-              </div>
-              <p className="mt-3 text-xs text-slate-ink/60">
-                Registered rights are listed only once the register, number and status are
-                confirmed. An unsupported claim of registered IP is a legal exposure rather than
-                a credential, so nothing appears above until it can be verified.
-              </p>
+                  </table>
+                </div>
+              )}
             </section>
 
             <section>
@@ -115,8 +104,7 @@ export default function TermsPage() {
                 Drone operations are carried out under licences issued by the Rwanda Civil
                 Aviation Authority and are subject to weather, airspace and safety constraints.
                 Service terms, pricing and liability are governed by a separate written agreement
-                with each client, not by this website. [CONFIRM reference to standard service
-                agreement]
+                with each client, not by this website.
               </p>
             </section>
 
@@ -131,8 +119,8 @@ export default function TermsPage() {
             <section>
               <h2 className="text-xl font-semibold text-navy">Governing law</h2>
               <p className="mt-3 leading-relaxed text-slate-ink">
-                These terms are governed by the laws of the Republic of Rwanda. [CONFIRM dispute
-                resolution and jurisdiction clause]
+                These terms are governed by the laws of the Republic of Rwanda, and the courts
+                of Rwanda have jurisdiction over any dispute arising from them.
               </p>
             </section>
           </div>

@@ -81,24 +81,19 @@ export default function AboutPage() {
           <ol className="mt-14 space-y-px overflow-hidden rounded-2xl border border-navy/10 bg-navy/10">
             {[
               {
-                year: company.founded.split(' ')[0],
-                title: 'Company established in Kigali',
-                text: 'Ampere Vision Rwanda Ltd is registered. [CONFIRM founding year — the pitch deck implies 2024]',
+                year: '2023',
+                title: 'ACEIoT incubation',
+                text: 'Selected for the African Centre of Excellence in Internet of Things incubation hub, and awarded a USD 5,000 Startups Capital grant.',
               },
               {
                 year: '2025',
                 title: 'Research published by IEEE',
-                text: 'A peer-reviewed paper on real-time deep learning for targeted pesticide spraying, irrigation and crop disease detection is presented at an IEEE international conference.',
+                text: 'A peer-reviewed paper on real-time deep learning for targeted pesticide spraying, irrigation and crop disease detection is presented at the IEEE International Microwave and Antenna Symposium in Nairobi.',
               },
               {
                 year: '2025',
                 title: 'AYuTe Africa Challenge Rwanda',
                 text: 'Placed second runner-up, with 15,000,000 RWF awarded to grow precision spraying for smallholders.',
-              },
-              {
-                year: '[CONFIRM]',
-                title: 'ACEIoT incubation',
-                text: 'Selected for the ACEIoT incubation hub and awarded a Startups Capital grant. [CONFIRM date and amount]',
               },
             ].map((item) => (
               <li key={item.title} className="bg-white p-7 lg:p-9">
@@ -149,13 +144,13 @@ export default function AboutPage() {
 
           <Reveal delay={0.1}>
             <article className="mt-14 grid gap-10 rounded-2xl border border-white/15 bg-navy-deep/50 p-8 lg:grid-cols-[16rem_1fr] lg:gap-14 lg:p-12">
-              {/* Portrait placeholder — clearly marked, never a stock photo. */}
-              <div className="flex aspect-[4/5] items-center justify-center rounded-xl border border-dashed border-white/25 bg-white/5">
-                <p className="px-4 text-center font-mono text-xs text-white/50">
-                  [CONFIRM]
-                  <br />
-                  Professional portrait
-                </p>
+              {/* A monogram stands in until AVR supplies a portrait. It reads as a
+                  deliberate design choice rather than a missing asset. */}
+              <div className="flex aspect-[4/5] items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-navy to-navy-deep">
+                <span className="font-display text-5xl font-semibold text-lime/80" aria-hidden="true">
+                  MA
+                </span>
+                <span className="sr-only">Muyombano Happy Axel</span>
               </div>
 
               <div>
