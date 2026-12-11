@@ -1,10 +1,21 @@
 /**
- * Single source of truth for company facts used across the site.
+ * Company facts used across the site.
  *
- * Anything AVR has not confirmed is marked [CONFIRM] so it is visible on the
- * page and impossible to ship by accident. Nothing here is invented: figures
- * either come from material AVR supplied, or they are placeholders.
+ * RULE: nothing unconfirmed is ever rendered.
+ *
+ * A value AVR has not supplied is `null`, and components skip null values
+ * rather than printing a placeholder. Placeholder text such as "[CONFIRM]"
+ * must never reach a page — `npm run build` scans the output and fails if it
+ * does (see scripts/check-no-placeholders.mjs).
+ *
+ * Descriptions of AVR's own divisions, technologies and approach come from
+ * the company's own brief, so they are treated as supplied facts. Figures
+ * come from the pitch deck or the published paper. Registration numbers,
+ * partner names and anything else not yet provided stays null.
  */
+
+/** Null means "AVR has not confirmed this" — render nothing. */
+export type Unconfirmed<T> = T | null
 
 export const company = {
   legalName: 'Ampere Vision Rwanda Ltd',
@@ -13,17 +24,18 @@ export const company = {
   city: 'Kigali, Rwanda',
 
   /**
-   * The brief states 2023. The pitch deck says "from concept to company in
-   * one year, 2024 → 2026". These disagree, so the year is held here for a
-   * single correction rather than being scattered through the pages.
+   * Not yet established. The brief says 2023, but AVR has confirmed 2023 was
+   * the ACEIoT incubation year, and the pitch deck implies the company itself
+   * came later. Left null until AVR confirms the incorporation year.
    */
-  founded: '2023 [CONFIRM — pitch deck implies 2024]',
+  founded: null as Unconfirmed<string>,
 
   email: 'amperevisionrwanda@gmail.com',
   phone: '0792 437 462',
   phoneE164: '250792437462',
   address: 'Nyarugenge District, Kigali, Rwanda',
-  linkedin: '[CONFIRM LinkedIn URL]',
+
+  linkedin: null as Unconfirmed<string>,
 } as const
 
 export const nav = [
@@ -108,9 +120,8 @@ export const divisions = [
 ] as const
 
 /**
- * Development stage, shown on every technology card.
- * The brief is explicit: research prototypes must not read as commercial
- * products, so the stage is a required field rather than an optional badge.
+ * Development stage, required on every technology card, so a research
+ * platform is never mistaken for a commercial product.
  */
 export type Stage = 'Commercial' | 'Pilot' | 'Research' | 'Prototype'
 
@@ -121,24 +132,31 @@ export const technologies = [
     stage: 'Commercial' as Stage,
     summary:
       'Drone spraying flown by RCAA-licensed pilots, applying crop protection with roughly half the chemical input of knapsack spraying.',
-    capabilities: ['Precision spraying', 'Flight planning', 'Terrain-aware operation', 'Application reporting'],
+    capabilities: [
+      'Precision spraying',
+      'Flight planning',
+      'Terrain-aware operation',
+      'Application reporting',
+    ],
+    external: null as Unconfirmed<string>,
   },
   {
     slug: 'menya-ai',
     name: 'Menya AI',
     stage: 'Commercial' as Stage,
     summary:
-      'An intelligent learning platform making AI-assisted education accessible to students. [CONFIRM product description]',
-    capabilities: ['Personalised learning', 'Conversational tutoring [CONFIRM]', 'Curriculum alignment [CONFIRM]'],
-    external: 'https://menyaneza.com',
+      'An intelligent learning platform that makes AI-assisted education accessible and practical for students.',
+    capabilities: ['Educational AI', 'Intelligent software', 'AI-powered learning platform'],
+    external: 'https://menyaneza.com' as Unconfirmed<string>,
   },
   {
     slug: 'rinda',
     name: 'RINDA',
     stage: 'Research' as Stage,
     summary:
-      'A research-oriented geospatial platform exploring malaria vector control through targeted intervention. [CONFIRM scope and status]',
-    capabilities: ['Geospatial mapping', 'Vector habitat analysis [CONFIRM]', 'Intervention planning [CONFIRM]'],
+      'A research-oriented geospatial platform exploring malaria vector control and precision intervention.',
+    capabilities: ['Geospatial intelligence', 'Environmental monitoring', 'Precision intervention research'],
+    external: null as Unconfirmed<string>,
   },
   {
     slug: 'machine-vision',
@@ -147,6 +165,7 @@ export const technologies = [
     summary:
       'Real-time detection models underpinning targeted spraying and crop disease identification, published and peer-reviewed by IEEE.',
     capabilities: ['Object detection', 'Crop disease detection', 'Real-time inference', 'Edge deployment'],
+    external: null as Unconfirmed<string>,
   },
   {
     slug: 'embedded-iot',
@@ -155,6 +174,7 @@ export const technologies = [
     summary:
       'Low-power embedded computing and connected sensing for environments where cloud connectivity cannot be assumed.',
     capabilities: ['Edge computing', 'Sensor networks', 'Low-power design', 'Field telemetry'],
+    external: null as Unconfirmed<string>,
   },
 ] as const
 
@@ -198,18 +218,12 @@ export const impactAreas = [
     title: 'Agriculture',
     text: 'Improving access to precision agricultural technologies for cooperatives and smallholders.',
   },
-  {
-    title: 'Education',
-    text: 'Expanding access to personalised, AI-assisted learning.',
-  },
+  { title: 'Education', text: 'Expanding access to personalised, AI-assisted learning.' },
   {
     title: 'Public Health',
     text: 'Exploring intelligent technologies for environmental monitoring and disease prevention.',
   },
-  {
-    title: 'Industry',
-    text: 'Developing affordable machine vision and automation capabilities.',
-  },
+  { title: 'Industry', text: 'Developing affordable machine vision and automation capabilities.' },
 ] as const
 
 export const enquiryTypes = [
@@ -220,4 +234,15 @@ export const enquiryTypes = [
   'Investment and Partnerships',
   'Training',
   'General Enquiry',
+] as const
+
+/**
+ * Operating figures from AVR's pitch deck. Each states what it measures, so
+ * none reads as a broader claim than it is.
+ */
+export const operatingFigures = [
+  { value: '50%', label: 'lower spray cost per hectare than knapsack spraying' },
+  { value: '107 ha', label: 'sprayed across Rwandan terrain' },
+  { value: '120+', label: 'flight hours logged in the field' },
+  { value: '3', label: 'cooperative partners' },
 ] as const

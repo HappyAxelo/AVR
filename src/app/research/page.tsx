@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { ArrowUpRight, FileText } from 'lucide-react'
 import { Eyebrow, Reveal, SectionHeading, StageBadge } from '@/components/ui'
-import { awards, publications, publishedFindings, registrations } from '@/lib/credentials'
+import { awards, has, publications, publishedFindings, registrations } from '@/lib/credentials'
 import { technologies } from '@/lib/site'
 
 export const metadata: Metadata = {
@@ -23,6 +23,11 @@ const themes = [
 export default function ResearchPage() {
   const paper = publications[0]
 
+  // The reference column only appears once at least one number exists, so
+  // the table never shows a row of blanks.
+  const showReference = registrations.some((r) => has(r.reference))
+  const columns = ['Authorisation', 'Detail', 'Issuing authority', ...(showReference ? ['Reference'] : [])]
+
   // Scholarly markup, so the publication is machine-readable for search
   // engines and citation indexes.
   const jsonLd = {
@@ -30,7 +35,7 @@ export default function ResearchPage() {
     '@type': 'ScholarlyArticle',
     headline: paper.title,
     author: paper.authors.map((name) => ({ '@type': 'Person', name })),
-    datePublished: '2025-10-21',
+    datePublished: paper.isoDate,
     publisher: { '@type': 'Organization', name: paper.publisher },
     isPartOf: { '@type': 'PublicationEvent', name: paper.venue, location: paper.venueLocation },
     identifier: `https://doi.org/${paper.doi}`,
@@ -185,7 +190,7 @@ export default function ResearchPage() {
             <SectionHeading
               eyebrow="Licences and registrations"
               title="Authorisations we operate under."
-              intro="Each entry names the issuing authority. Reference numbers are shown once supplied, so anyone can verify them independently."
+              intro="Each entry names the authority that issued it."
             />
           </Reveal>
 
@@ -194,7 +199,7 @@ export default function ResearchPage() {
               <table className="w-full min-w-[46rem] text-left text-sm">
                 <thead className="border-b border-navy/10 bg-mist">
                   <tr>
-                    {['Authorisation', 'Detail', 'Issuing authority', 'Reference'].map((h) => (
+                    {columns.map((h) => (
                       <th key={h} className="px-6 py-4 font-semibold text-navy">
                         {h}
                       </th>
@@ -207,9 +212,11 @@ export default function ResearchPage() {
                       <td className="px-6 py-4 font-medium text-navy">{r.label}</td>
                       <td className="px-6 py-4 text-slate-ink">{r.detail}</td>
                       <td className="px-6 py-4 text-slate-ink">{r.authority}</td>
-                      <td className="px-6 py-4 font-mono text-xs text-slate-ink/70">
-                        {r.reference}
-                      </td>
+                      {showReference && (
+                        <td className="px-6 py-4 font-mono text-xs text-slate-ink/70">
+                          {r.reference}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

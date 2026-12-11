@@ -15,11 +15,13 @@ import {
    Only facts AVR has supplied. No invented customer or revenue counts.
    --------------------------------------------------------------- */
 export function Credibility() {
+  // Only verifiable facts. The founding year is omitted rather than guessed:
+  // AVR has confirmed 2023 was the ACEIoT incubation, not incorporation.
   const facts = [
-    { value: company.founded.split(' ')[0], label: 'Established', note: '[CONFIRM year]' },
     { value: 'Kigali', label: 'Headquarters', note: 'Rwanda' },
-    { value: 'IEEE', label: 'Peer-reviewed research', note: 'Published 2025' },
+    { value: 'IEEE', label: 'Peer-reviewed research', note: 'IMAS 2025, Nairobi' },
     { value: 'RCAA', label: 'Licensed pilots', note: 'Flying commercially' },
+    { value: '107 ha', label: 'Sprayed in the field', note: 'Across Rwandan terrain' },
   ]
 
   return (
@@ -283,11 +285,8 @@ export function Partnerships() {
             </div>
             <p className="measure text-slate-ink">
               AVR works with cooperatives, research institutions and development organisations.
-              Partner logos appear here once written authorisation is confirmed — none are shown
-              before then, and none imply endorsement.
-              <span className="mt-2 block font-mono text-xs text-slate-ink/60">
-                [CONFIRM partner list and logo permissions]
-              </span>
+              We show a partner&rsquo;s name or logo only with their written authorisation, so
+              nothing here implies an endorsement that has not been given.
             </p>
           </div>
         </Reveal>

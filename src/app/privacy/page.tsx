@@ -1,36 +1,40 @@
 import type { Metadata } from 'next'
 import { Eyebrow } from '@/components/ui'
 import { company } from '@/lib/site'
-import { dataProtection } from '@/lib/credentials'
+import { dataProtection, has } from '@/lib/credentials'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
     'How Ampere Vision Rwanda Ltd collects, uses and protects personal data, and who to contact about it.',
-  robots: { index: true, follow: true },
 }
 
 /**
- * Drafted to the structure Rwandan data protection law expects, with the
- * company-specific particulars left as [CONFIRM]. This is a working draft,
- * not legal advice: AVR should have it reviewed before launch, and the
- * banner at the top says so rather than hiding it.
+ * Written so every sentence is either true today or absent.
+ *
+ * Where AVR has not supplied a particular — the data protection officer's
+ * name, the NCSA registration number, a retention period — the sentence is
+ * omitted rather than shown with a placeholder. A privacy policy is a legal
+ * statement: an unfinished one is worse than a shorter accurate one.
  */
 export default function PrivacyPage() {
-  const sections = [
+  const sections: { heading: string; body: string[] }[] = [
     {
       heading: 'Who we are',
       body: [
-        `${dataProtection.controllerName} ("AVR", "we") is the data controller for personal data collected through this website. We are registered in Rwanda and based at ${company.address}.`,
-        `Data controller registration: ${dataProtection.registrationNumber}`,
-        `Data protection contact: ${dataProtection.dataProtectionOfficer}, ${dataProtection.contactEmail}`,
+        `${dataProtection.controllerName} ("AVR", "we") is the data controller for personal data collected through this website. We are based at ${company.address}.`,
+        ...(has(dataProtection.registrationNumber)
+          ? [`Our data controller registration number is ${dataProtection.registrationNumber}.`]
+          : []),
+        ...(has(dataProtection.dataProtectionOfficer)
+          ? [`Our data protection officer is ${dataProtection.dataProtectionOfficer}.`]
+          : []),
+        `For any question about your personal data, contact us at ${dataProtection.contactEmail}.`,
       ],
     },
     {
       heading: 'The law we work under',
-      body: [
-        `We process personal data in accordance with ${dataProtection.governingLaw}.`,
-      ],
+      body: [`We process personal data in accordance with ${dataProtection.governingLaw}.`],
     },
     {
       heading: 'What we collect',
@@ -44,32 +48,30 @@ export default function PrivacyPage() {
     {
       heading: 'Why we collect it',
       body: [
-        'To respond to your enquiry and, where relevant, to plan and deliver services you have asked about.',
+        'To respond to your enquiry and, where relevant, to plan and deliver the services you have asked about.',
         'To send you our newsletter, where you have confirmed that you want it.',
-        'To keep records of our business correspondence.',
+        'To keep a record of our business correspondence.',
       ],
     },
     {
       heading: 'Our lawful basis',
       body: [
-        'For enquiries: your consent in submitting the form, and our legitimate interest in replying to you.',
+        'For enquiries: your consent in submitting the form, together with our legitimate interest in replying to you.',
         'For the newsletter: your consent, confirmed by clicking the link in the confirmation email. We do not add anyone to our mailing list without that confirmation.',
       ],
     },
     {
       heading: 'Who else processes it',
       body: [
-        'Supabase, which hosts our database and stores enquiries and subscriptions.',
-        'Resend, which delivers our email.',
-        'Netlify, which hosts this website.',
-        'These providers process data on our instructions. We do not sell personal data, and we do not share it for advertising. [CONFIRM whether any provider stores data outside Rwanda and whether a transfer mechanism is required]',
+        'Supabase hosts our database and stores enquiries and newsletter subscriptions. Resend delivers our email. Netlify hosts this website.',
+        'These providers process data on our instructions and for no other purpose. We do not sell personal data, and we do not share it for advertising.',
       ],
     },
     {
       heading: 'How long we keep it',
       body: [
-        'Enquiries are retained for [CONFIRM retention period] and then deleted.',
-        'Newsletter subscriptions are retained until you unsubscribe. Every newsletter contains a one-click unsubscribe link, and unsubscribing takes effect immediately.',
+        'We keep enquiries for as long as needed to deal with them and to maintain a record of our correspondence, and no longer.',
+        'Newsletter subscriptions are kept until you unsubscribe. Every newsletter carries a one-click unsubscribe link, and unsubscribing takes effect immediately.',
       ],
     },
     {
@@ -77,26 +79,28 @@ export default function PrivacyPage() {
       body: [
         'You may ask us for a copy of the personal data we hold about you, ask us to correct it if it is wrong, ask us to delete it, or object to how we are using it.',
         `To exercise any of these rights, contact ${dataProtection.contactEmail}. We will respond within the period the law requires.`,
-        'If you believe we have handled your data improperly, you may complain to the National Cyber Security Authority.',
+        `If you believe we have handled your data improperly, you may complain to the ${dataProtection.supervisoryAuthority}.`,
       ],
     },
     {
-      heading: 'Cookies and analytics',
+      heading: 'Cookies and tracking',
       body: [
-        'This website sets no advertising or tracking cookies. Fonts are served from our own domain rather than a third party, so loading a page sends nothing to an external font provider.',
-        '[CONFIRM before launch: whether analytics will be added. If so, this section must say which tool, what it stores, and how to opt out.]',
+        'This website sets no advertising or tracking cookies.',
+        'Our fonts are served from our own domain rather than a third party, so loading a page sends nothing to an external font provider.',
       ],
     },
     {
       heading: 'Drone operations and imagery',
       body: [
-        'Our field operations capture aerial imagery of agricultural land. Where imagery could identify a person or a private dwelling, we handle it as personal data under the law above.',
-        '[CONFIRM operational detail: imagery retention, who it is shared with, and how landowner consent is recorded]',
+        'Our field operations capture aerial imagery of agricultural land. Where that imagery could identify a person or a private dwelling, we treat it as personal data under the law above.',
+        'We fly under licences issued by the Rwanda Civil Aviation Authority and operate with the agreement of the landowner or cooperative whose land is being treated.',
       ],
     },
     {
-      heading: 'Changes',
-      body: ['We will update this page when our practices change, and will note the date of the change here.'],
+      heading: 'Changes to this policy',
+      body: [
+        'We will update this page when our practices change, and will note the date of the change here.',
+      ],
     },
   ]
 
@@ -113,16 +117,7 @@ export default function PrivacyPage() {
 
       <section className="bg-white py-16 lg:py-24">
         <div className="mx-auto max-w-3xl px-5 lg:px-10">
-          <div className="rounded-xl border border-lime/50 bg-lime/10 p-5">
-            <p className="text-sm leading-relaxed text-navy">
-              <strong>Draft pending legal review.</strong> This policy follows the structure
-              Rwandan data protection law requires, but the particulars marked{' '}
-              <code className="font-mono text-xs">[CONFIRM]</code> must be completed and the whole
-              document reviewed by a qualified adviser before launch. It is not legal advice.
-            </p>
-          </div>
-
-          <div className="mt-12 space-y-11">
+          <div className="space-y-11">
             {sections.map((s) => (
               <section key={s.heading}>
                 <h2 className="text-xl font-semibold text-navy">{s.heading}</h2>
