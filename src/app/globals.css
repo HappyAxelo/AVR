@@ -1,26 +1,98 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* ---------------------------------------------------------------
+     Ampere Vision Rwanda — brand palette
+     Navy dominates, white carries the content, lime is used sparingly
+     for emphasis. Roughly 55% light surfaces, 30% navy, 5% lime.
+     --------------------------------------------------------------- */
+  --color-navy: #071b3a;
+  --color-navy-deep: #0b2e59;
+  --color-electric: #1769aa;
+  --color-lime: #8bd52d;
+  --color-charcoal: #17212f;
+  --color-mist: #f3f5f7;
+
+  /* Tints derived from the brand colours, for borders and muted text. */
+  --color-navy-700: #102c54;
+  --color-navy-500: #1d4578;
+  --color-slate-ink: #3d4a5c;
+
+  /* Family names come from the self-hosted Fontsource packages imported in
+     layout.tsx. The system stack is a genuine fallback, not decoration. */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Editorial rhythm */
+  /* Capped at 4.25rem: the hero headline shares its row with the video, so a
+     larger size wraps to five cramped lines instead of three confident ones. */
+  --text-display: clamp(2.4rem, 4.4vw, 4.25rem);
+  --text-h1: clamp(2.2rem, 4.6vw, 3.8rem);
+  --text-h2: clamp(1.8rem, 3.2vw, 2.9rem);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: #ffffff;
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Anchored sections clear the sticky header. */
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  /* Visible focus for keyboard users, on both light and dark surfaces. */
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* A short lime rule used above section headings. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .measure {
+    max-width: 68ch;
+  }
+}
+
+/* Honour the system setting: motion should never be a barrier. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
