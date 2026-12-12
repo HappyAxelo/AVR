@@ -1,0 +1,54 @@
+project_id = "hvoegoajsmoqpkfyfgfd"
+
+# ---------------------------------------------------------------------
+# Edge Functions
+#
+# verify_jwt is Supabase's own gate: with it on, the platform rejects any
+# request whose Authorization header is not a valid JWT, before the
+# function runs at all.
+#
+# It is off for every function here, for two reasons.
+#
+# First, the site authenticates with a publishable key
+# (sb_publishable_...), which is not a JWT. With the gate on, every call
+# would be rejected whether or not the caller had any business making it.
+#
+# Second, and more importantly, these functions already decide for
+# themselves who may call them — and the gate would not express what each
+# one actually needs. Four of them are meant to be open to the public,
+# and the fifth needs a stricter check than "is this a valid token".
+#
+# Turning it off is therefore not a relaxation. It moves the decision
+# into the function, where it can be the right decision.
+# ---------------------------------------------------------------------
+
+# Public: anyone may ask to join the mailing list. The function validates
+# the address and sends a confirmation email. Nobody is added to the list
+# until they click the link in it, so an abusive caller cannot subscribe
+# somebody else.
+[functions.subscribe]
+verify_jwt = false
+
+# Public: reached by clicking a link in an email. Authorisation is the
+# single-use token in the URL; there is no session to check.
+[functions.confirm-subscription]
+verify_jwt = false
+
+# Public, and deliberately the easiest endpoint to reach. Unsubscribing
+# must work from an email client with no session, on one click.
+[functions.unsubscribe]
+verify_jwt = false
+
+# Public: called by the contact form after an enquiry is saved, to email
+# AVR about it. It takes only a row id and sends to a fixed address, so
+# the worst a caller can do is re-send a notification AVR already has.
+[functions.notify-enquiry]
+verify_jwt = false
+
+# NOT public, despite the setting. This function reads the caller's
+# bearer token, resolves it to a user, and checks that address against
+# the admin_users allowlist, returning 401 otherwise. That is strictly
+# stronger than verify_jwt, which would accept any signed-in user —
+# including someone who created an account but is not an admin.
+[functions.send-newsletter]
+verify_jwt = false
