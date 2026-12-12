@@ -2,6 +2,17 @@
   command = "npm run build"
   publish = ".next"
 
+# Declared rather than left to auto-detection.
+#
+# Netlify installs this runtime by itself when it spots Next.js in
+# package.json — but only at the base directory, and if that is set
+# wrongly the detection silently fails. The build then still succeeds and
+# publishes .next as an ordinary folder, which has no index.html at its
+# root, so every URL on the site returns 404 with nothing in the log to
+# explain it. Naming the plugin here means the runtime is always applied.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 [build.environment]
   # Pinned so a change to Netlify's default cannot break the build later.
   # Next.js 16 needs Node 20.9 or newer.
