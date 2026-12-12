@@ -26,6 +26,14 @@ export default function ContactForm() {
       return v || null
     }
 
+    // Honeypot: no person sees that field, so anything in it is a bot. Shown
+    // the same thank-you as a real visitor — a bot told it failed just tries
+    // again, and nothing is written to the database.
+    if (text('company_website')) {
+      setState('sent')
+      return
+    }
+
     // Generated here, not read back: anonymous visitors may insert into this
     // table but cannot select from it, so asking PostgREST to return the row
     // makes the whole insert fail the security check.

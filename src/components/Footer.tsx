@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import Logo from './Logo'
+import NewsletterSignup from './NewsletterSignup'
 import { company, nav, technologies } from '@/lib/site'
 
 export default function Footer() {
@@ -66,11 +67,25 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
-            <p className="mt-4 text-sm text-white/50">{company.linkedin}</p>
+            {company.linkedin && (
+              <a
+                href={company.linkedin}
+                className="mt-4 inline-block text-sm text-white/60 underline transition hover:text-lime"
+              >
+                LinkedIn
+              </a>
+            )}
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-7 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 border-t border-white/10 pt-10">
+          <h2 className="text-sm font-semibold text-white">News and insights</h2>
+          <div className="mt-3 max-w-md">
+            <NewsletterSignup />
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-7 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {process.env.BUILD_YEAR} {company.legalName}. {company.city}. All rights reserved.
           </p>

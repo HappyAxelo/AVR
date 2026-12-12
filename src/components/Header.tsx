@@ -21,8 +21,16 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close the menu on navigation, and on Escape.
-  useEffect(() => setOpen(false), [pathname])
+  // Close the menu on navigation. Adjusted during render rather than in an
+  // effect, so the menu never paints over the page it just navigated to.
+  // This also covers the browser's back and forward buttons.
+  const [shownPath, setShownPath] = useState(pathname)
+  if (shownPath !== pathname) {
+    setShownPath(pathname)
+    setOpen(false)
+  }
+
+  // Close the menu on Escape, and stop the page behind it scrolling.
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)

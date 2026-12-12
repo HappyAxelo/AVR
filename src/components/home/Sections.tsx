@@ -3,7 +3,6 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Reveal, SectionHeading, Eyebrow, StageBadge } from '@/components/ui'
 import {
   approach,
-  company,
   differentiators,
   divisions,
   impactAreas,
