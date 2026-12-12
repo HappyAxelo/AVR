@@ -1,0 +1,57 @@
+name: Keep database awake
+
+# Supabase pauses a free project after 7 days of low activity. When that
+# happens the news page silently empties and the contact form stops saving
+# enquiries — which is exactly what happened to the first AVR project.
+#
+# The site itself is not enough to prevent it: pages are statically
+# generated and revalidate only when someone visits, so a quiet week means
+# no queries at all. This runs a trivial read every other day instead.
+#
+# Every other day, not weekly, so two consecutive failed runs still leave
+# room before the 7-day deadline.
+
+on:
+  schedule:
+    - cron: '0 6 */2 * *'
+  # So you can prove it works without waiting for the schedule.
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        env:
+          # Repository variables, not secrets: both are public by design.
+          # The publishable key is meant to be readable by every visitor,
+          # and row-level security is what protects the data.
+          # Set them under Settings → Secrets and variables → Actions → Variables.
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY repository variables are not set."
+            echo "Without them this workflow cannot keep the project awake."
+            exit 1
+          fi
+
+          # A real query against a real table. Asking for zero rows is enough
+          # to count as activity, and returns nothing we would have to handle.
+          status=$(curl -sS -o /tmp/body -w '%{http_code}' \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/rest/v1/news_posts?select=id&limit=1")
+
+          echo "HTTP ${status}"
+
+          if [ "${status}" != "200" ]; then
+            echo "::error::The database did not answer (HTTP ${status})."
+            echo "If this is a DNS failure the project is already paused — resume it in the Supabase dashboard."
+            cat /tmp/body || true
+            exit 1
+          fi
+
+          echo "Database is awake."

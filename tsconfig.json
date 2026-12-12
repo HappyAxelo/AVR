@@ -30,5 +30,12 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    // Deno, not Node: these run on Supabase's Edge runtime, with URL imports,
+    // .ts import specifiers and a global `Deno`. Type-checking them with the
+    // Next.js config reports errors that are not errors there. Supabase
+    // type-checks them on deploy.
+    "supabase/functions"
+  ]
 }
