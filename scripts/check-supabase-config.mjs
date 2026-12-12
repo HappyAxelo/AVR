@@ -81,19 +81,33 @@ async function reachable() {
 
     if (res.ok) return { ok: true }
 
+    // PostgREST explains itself in the body, and the distinctions matter:
+    // the same 401 covers a bad key, a missing table and a missing grant,
+    // which need three completely different fixes.
+    const body = await res.json().catch(() => ({}))
+    const code = body?.code
+
+    if (code === 'PGRST205') {
+      return {
+        ok: false,
+        why: 'The project has no news_posts table. The migrations in supabase/migrations have not been run against it.',
+      }
+    }
+    if (code === '42501') {
+      return {
+        ok: false,
+        why:
+          'The tables exist but the anon role cannot read them (42501). The key is fine — ' +
+          'run supabase/migrations/20261212100000_explicit_role_grants.sql.',
+      }
+    }
     if (res.status === 401 || res.status === 403) {
       return {
         ok: false,
         why: `The project rejected the publishable key (HTTP ${res.status}). The URL and key do not belong together, or the key has been rotated.`,
       }
     }
-    if (res.status === 404) {
-      return {
-        ok: false,
-        why: 'The project answered, but has no news_posts table. The migrations in supabase/migrations have not been run against it.',
-      }
-    }
-    return { ok: false, why: `The project answered HTTP ${res.status}.` }
+    return { ok: false, why: `The project answered HTTP ${res.status}: ${body?.message ?? ''}`.trim() }
   } catch {
     return {
       ok: null,

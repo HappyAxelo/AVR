@@ -14,7 +14,7 @@
  * row-level security and send mail; they belong in Edge Function secrets.
  */
 export const PUBLIC_SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://vusbutgfaivhodtztsxm.supabase.co'
+  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://hvoegoajsmoqpkfyfgfd.supabase.co'
 
 export const PUBLIC_SUPABASE_ANON_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_VxELdUZlkW4X4lrj1Ja5gA_UgRhE7LM'
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_u0Z2OZvE4gv23PQFhSVl4Q_5J0dets0'

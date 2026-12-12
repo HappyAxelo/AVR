@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
       {
         // Cover images and galleries uploaded through the admin panel.
         protocol: 'https',
-        hostname: 'vusbutgfaivhodtztsxm.supabase.co',
+        hostname: 'hvoegoajsmoqpkfyfgfd.supabase.co',
         pathname: '/storage/v1/object/public/**',
       },
     ],
