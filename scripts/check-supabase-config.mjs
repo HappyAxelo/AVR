@@ -58,8 +58,60 @@ for (const [ref, why] of Object.entries(RETIRED)) {
   }
 }
 
+/**
+ * Ask the project whether this key actually works there.
+ *
+ * Matching the URL against a list of retired refs catches yesterday's
+ * mistake. This catches tomorrow's: a new URL left paired with the old
+ * key, a key that was rotated, or a project that has paused itself. All
+ * three produce a site that builds perfectly and then serves no content.
+ *
+ * Only a definite answer from the server counts against the build. If the
+ * request cannot be made at all the result is a warning, so a flaky
+ * network or an offline laptop never fails a deploy on its own.
+ */
+async function reachable() {
+  if (!url || !key) return null
+
+  try {
+    const res = await fetch(`${url}/rest/v1/news_posts?select=id&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(15_000),
+    })
+
+    if (res.ok) return { ok: true }
+
+    if (res.status === 401 || res.status === 403) {
+      return {
+        ok: false,
+        why: `The project rejected the publishable key (HTTP ${res.status}). The URL and key do not belong together, or the key has been rotated.`,
+      }
+    }
+    if (res.status === 404) {
+      return {
+        ok: false,
+        why: 'The project answered, but has no news_posts table. The migrations in supabase/migrations have not been run against it.',
+      }
+    }
+    return { ok: false, why: `The project answered HTTP ${res.status}.` }
+  } catch {
+    return {
+      ok: null,
+      why: `Could not reach ${url}. If this is a DNS failure the project is paused — resume it in the Supabase dashboard.`,
+    }
+  }
+}
+
+const reach = await reachable()
+if (reach?.ok === false) problems.push(reach.why)
+
 if (problems.length === 0) {
-  console.log(`✓ Supabase config points at a current project (from ${from})`)
+  if (reach?.ok === null) {
+    // Config looks right, but it could not be proved against the server.
+    console.warn(`⚠ Supabase config looks right, but was not verified: ${reach.why}`)
+  } else {
+    console.log(`✓ Supabase config verified (from ${from}; project reachable, key accepted)`)
+  }
   process.exit(0)
 }
 
