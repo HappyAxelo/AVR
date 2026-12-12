@@ -1,0 +1,79 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Pinned so a change to Netlify's default cannot break the build later.
+  # Next.js 16 needs Node 20.9 or newer.
+  NODE_VERSION = "22"
+
+# No catch-all redirect to index.html here, unlike the Vite site. That was
+# needed because a single-page app has one real HTML file; this build emits
+# a real file per route, and the Next.js runtime Netlify installs handles
+# the dynamic ones. A catch-all would shadow all of them.
+
+# ---------------------------------------------------------------
+# Security headers
+# ---------------------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    # No preload directive: preloading HSTS is effectively irreversible and
+    # the custom domain is not settled yet.
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+    # script-src allows inline, which the Vite site did not need.
+    #
+    # The App Router streams its data to the browser inside inline
+    # <script> tags. The alternative is a per-request nonce, which forces
+    # every page to render dynamically and gives up the static generation
+    # that makes this site fast and cheap to host. For a site that renders
+    # no untrusted HTML — React escapes everything, and the admin panel
+    # shows enquiry text as text — that is the wrong trade.
+    #
+    # style-src allows inline because Framer Motion animates through inline
+    # style attributes.
+    #
+    # Both Supabase entries are needed: connect-src for the database, auth
+    # and Edge Functions, img-src for images uploaded through the admin
+    # panel, which are served from the project's storage bucket. blob: and
+    # data: cover the local preview shown before an upload finishes.
+    Content-Security-Policy = """
+      default-src 'self'; \
+      script-src 'self' 'unsafe-inline'; \
+      style-src 'self' 'unsafe-inline'; \
+      font-src 'self' data:; \
+      img-src 'self' data: blob: https://hvoegoajsmoqpkfyfgfd.supabase.co; \
+      connect-src 'self' https://hvoegoajsmoqpkfyfgfd.supabase.co; \
+      media-src 'self'; \
+      form-action 'self'; \
+      base-uri 'self'; \
+      object-src 'none'; \
+      frame-ancestors 'none'"""
+
+# Belt and braces with robots.txt. A header cannot be ignored the way a
+# robots directive can, and it also covers anything that links straight in.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/admin"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Build output is content-hashed, so a given URL's bytes never change.
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Fonts are self-hosted and fingerprinted by the build.
+[[headers]]
+  for = "/_next/static/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
